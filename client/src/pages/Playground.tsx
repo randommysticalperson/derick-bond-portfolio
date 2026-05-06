@@ -410,28 +410,37 @@ export default function Playground() {
     setError("");
 
     try {
-      // Use a hidden py-script element to execute code
+      // Remove any previous runner element
       const existing = document.getElementById("pyscript-runner");
       if (existing) existing.remove();
 
-      // Capture stdout by overriding print
+      // Store user code in a JS-accessible global so Python can read it
+      // without any indentation wrapping (which breaks f-strings)
+      (window as any).__py_user_code__ = code;
+
+      // The wrapper reads the raw code string and exec()s it,
+      // capturing stdout via StringIO — no indentation of user code.
       const wrappedCode = `
 import sys
 from io import StringIO
+from js import window
 
-_stdout_capture = StringIO()
-sys.stdout = _stdout_capture
+_user_code = window.__py_user_code__
+
+_buf = StringIO()
+_old_stdout = sys.stdout
+sys.stdout = _buf
 
 try:
-${code.split("\n").map(l => "    " + l).join("\n")}
+    exec(compile(_user_code, "<playground>", "exec"))
 except Exception as _e:
-    print(f"Error: {_e}")
+    print(f"\u274c {type(_e).__name__}: {_e}")
 finally:
-    sys.stdout = sys.__stdout__
-    _result = _stdout_capture.getvalue()
+    sys.stdout = _old_stdout
+    _result = _buf.getvalue()
 
 from pyscript import display
-display(_result, target="py-output", append=False)
+display(_result if _result else "(no output)", target="py-output", append=False)
 `;
 
       const el = document.createElement("script");
@@ -439,7 +448,7 @@ display(_result, target="py-output", append=False)
       el.type = "py";
       el.textContent = wrappedCode;
 
-      // Create output target
+      // Ensure output target div exists
       let outputEl = document.getElementById("py-output");
       if (!outputEl) {
         outputEl = document.createElement("div");
@@ -451,7 +460,7 @@ display(_result, target="py-output", append=False)
 
       document.body.appendChild(el);
 
-      // Poll for output
+      // Poll for output (max ~6 seconds)
       let attempts = 0;
       const poll = setInterval(() => {
         attempts++;
