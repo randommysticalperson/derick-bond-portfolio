@@ -539,6 +539,8 @@ export default function Playground() {
         const pyodide = await (window as any).loadPyodide({
           indexURL: "https://cdn.jsdelivr.net/pyodide/v0.26.2/full/",
         });
+        // Pre-load micropip so `import micropip` works in all snippets
+        await pyodide.loadPackage("micropip");
         pyodideRef.current = pyodide;
         setLoading(false);
         setPyReady(true);
