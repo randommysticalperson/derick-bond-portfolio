@@ -322,6 +322,64 @@ ascii_bar_chart(
 `,
   },
   {
+    label: "Matplotlib — Charts",
+    category: "micropip (3rd-party)",
+    code: `# Matplotlib charts rendered directly in the browser!
+# First run installs Matplotlib via micropip (~15s). Subsequent runs are instant.
+
+import micropip
+await micropip.install('matplotlib')
+import matplotlib
+matplotlib.use('Agg')  # non-interactive backend for browser
+import matplotlib.pyplot as plt
+import numpy as np
+
+# --- Chart 1: Skill Proficiency Radar-style Bar Chart ---
+skills = ['Marine Eng.', 'Python/Django', 'Web Dev', 'WordPress', 'SEO', 'Data Analysis']
+levels = [95, 90, 88, 85, 82, 80]
+colors = ['#C4622D' if v >= 88 else '#1B5E8A' for v in levels]
+
+fig, axes = plt.subplots(1, 2, figsize=(12, 5))
+fig.patch.set_facecolor('#1a1a2e')
+
+# Horizontal bar chart
+ax1 = axes[0]
+ax1.set_facecolor('#1e1e35')
+bars = ax1.barh(skills, levels, color=colors, edgecolor='none', height=0.6)
+ax1.set_xlim(0, 110)
+ax1.set_xlabel('Proficiency (%)', color='#ccb89a', fontsize=10)
+ax1.set_title('Derick Bond — Skill Levels', color='#f0e6d3', fontsize=12, fontweight='bold', pad=12)
+ax1.tick_params(colors='#ccb89a', labelsize=9)
+ax1.spines[:].set_color('#2a2a45')
+for bar, val in zip(bars, levels):
+    ax1.text(val + 1, bar.get_y() + bar.get_height()/2, f'{val}%',
+             va='center', color='#ccb89a', fontsize=9)
+
+# --- Chart 2: Ship Speed vs Tonnage Scatter ---
+ax2 = axes[1]
+ax2.set_facecolor('#1e1e35')
+vessels = ['MV Pwani', 'MV Bahari', 'MV Jua', 'MV Upepo', 'MV Mawimbi']
+tonnage = [15200, 28400, 4500, 12800, 35600]
+speeds  = [14.5,  12.0,  18.5,  15.2,  13.8]
+vcolors = ['#C4622D', '#1B5E8A', '#C4622D', '#1B5E8A', '#C4622D']
+sc = ax2.scatter(tonnage, speeds, c=vcolors, s=180, zorder=5, edgecolors='white', linewidths=0.5)
+for name, t, s in zip(vessels, tonnage, speeds):
+    ax2.annotate(name, (t, s), textcoords='offset points', xytext=(6, 4),
+                 color='#ccb89a', fontsize=8)
+ax2.set_xlabel('Gross Tonnage (GT)', color='#ccb89a', fontsize=10)
+ax2.set_ylabel('Speed (knots)', color='#ccb89a', fontsize=10)
+ax2.set_title('Fleet: Speed vs Tonnage', color='#f0e6d3', fontsize=12, fontweight='bold', pad=12)
+ax2.tick_params(colors='#ccb89a', labelsize=9)
+ax2.spines[:].set_color('#2a2a45')
+ax2.grid(True, color='#2a2a45', linestyle='--', alpha=0.5)
+
+plt.tight_layout(pad=2.0)
+print("Charts rendered below! Two figures:")
+print("  Left:  Skill proficiency bar chart")
+print("  Right: Ship fleet speed vs tonnage scatter plot")
+`,
+  },
+  {
     label: "NumPy — Array Math",
     category: "micropip (3rd-party)",
     code: `# Install NumPy via micropip, then use it for array math
@@ -465,6 +523,7 @@ export default function Playground() {
   const [output, setOutput] = useState("");
   const [error, setError] = useState("");
   const [running, setRunning] = useState(false);
+  const [outputImages, setOutputImages] = useState<string[]>([]);
   const pyodideRef = useRef<any>(null);
   const loadStarted = useRef(false);
 
@@ -500,6 +559,7 @@ export default function Playground() {
     setRunning(true);
     setOutput("");
     setError("");
+    setOutputImages([]);
 
     try {
       const pyodide = pyodideRef.current;
@@ -524,6 +584,32 @@ export default function Playground() {
       pyodide.runPython("sys.stdout = sys.__stdout__");
       const result: string = pyodide.globals.get("_buf").getvalue();
       setOutput(result || "(no output)");
+
+      // Step 4: capture any Matplotlib figures as base64 PNG
+      try {
+        const hasMpl = pyodide.runPython("'matplotlib' in sys.modules");
+        if (hasMpl) {
+          // Encode the figure-capture script as base64 to avoid the Pyodide newline bug
+          const captureScript = [
+            "import matplotlib.pyplot as _plt",
+            "import base64 as _b64",
+            "from io import BytesIO as _BytesIO",
+            "_mpl_images = []",
+            "for _fig_num in _plt.get_fignums():",
+            "    _fig = _plt.figure(_fig_num)",
+            "    _buf2 = _BytesIO()",
+            "    _fig.savefig(_buf2, format='png', bbox_inches='tight', dpi=120, facecolor='#1a1a2e')",
+            "    _buf2.seek(0)",
+            "    _mpl_images.append('data:image/png;base64,' + _b64.b64encode(_buf2.read()).decode())",
+            "_plt.close('all')",
+          ].join("\n");
+          const captureEncoded = btoa(unescape(encodeURIComponent(captureScript)));
+          pyodide.globals.set("_capture_code", captureEncoded);
+          pyodide.runPython("exec(compile(base64.b64decode(_capture_code).decode('utf-8'), '<capture>', 'exec'))");
+          const imgs = pyodide.globals.get("_mpl_images").toJs();
+          if (imgs && imgs.length > 0) setOutputImages(imgs);
+        }
+      } catch {}
     } catch (e: any) {
       // Restore stdout on error
       try { pyodideRef.current.runPython("sys.stdout = sys.__stdout__"); } catch {}
@@ -836,9 +922,9 @@ import numpy as np`}</pre>
                 <span className="text-xs font-medium" style={{ color: "oklch(0.45 0.01 285)" }}>
                   Output
                 </span>
-                {(output || error) && (
+                {(output || error || outputImages.length > 0) && (
                   <button
-                    onClick={() => { setOutput(""); setError(""); }}
+                    onClick={() => { setOutput(""); setError(""); setOutputImages([]); }}
                     className="text-xs"
                     style={{ color: "oklch(0.45 0.01 285)" }}
                   >
@@ -855,8 +941,24 @@ import numpy as np`}</pre>
                   minHeight: "120px",
                 }}
               >
-                {error || output || (loading ? "Waiting for Python runtime…" : pyReady ? "Run your code to see output here." : "Loading…")}
+                  {error || output || (loading ? "Waiting for Python runtime…" : pyReady ? "Run your code to see output here." : "Loading…")}
               </div>
+              {/* Matplotlib image output */}
+              {outputImages.length > 0 && (
+                <div className="p-4 border-t flex flex-col gap-4" style={{ borderColor: "oklch(0.25 0.005 285)" }}>
+                  {outputImages.map((src, i) => (
+                    <div key={i}>
+                      <p className="text-xs mb-2" style={{ fontFamily: "var(--font-ui)", color: "oklch(0.45 0.01 285)" }}>Figure {i + 1}</p>
+                      <img
+                        src={src}
+                        alt={`Matplotlib figure ${i + 1}`}
+                        className="w-full rounded"
+                        style={{ border: "1px solid oklch(0.28 0.005 285)", borderRadius: "2px" }}
+                      />
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* Keyboard hint */}
