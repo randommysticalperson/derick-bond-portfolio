@@ -322,6 +322,99 @@ ascii_bar_chart(
 `,
   },
   {
+    label: "NumPy — Array Math",
+    category: "micropip (3rd-party)",
+    code: `# Install NumPy via micropip, then use it for array math
+# Note: first run takes ~10s to download the package
+
+import micropip
+await micropip.install('numpy')
+import numpy as np
+
+print("NumPy version:", np.__version__)
+print()
+
+# Create arrays
+a = np.array([1, 2, 3, 4, 5], dtype=float)
+b = np.linspace(0, 10, 5)
+
+print("Array a:", a)
+print("Array b:", b)
+print()
+
+# Element-wise operations
+print("a + b:", a + b)
+print("a * b:", a * b)
+print("a squared:", a ** 2)
+print()
+
+# Statistics
+data = np.random.seed(42) or np.random.normal(loc=50, scale=10, size=20)
+data = np.random.normal(loc=50, scale=10, size=20)
+print("Random sample (n=20):")
+print(np.round(data, 2))
+print()
+print(f"Mean:   {data.mean():.2f}")
+print(f"Std:    {data.std():.2f}")
+print(f"Min:    {data.min():.2f}")
+print(f"Max:    {data.max():.2f}")
+print()
+
+# Matrix multiplication
+A = np.array([[1, 2], [3, 4]])
+B = np.array([[5, 6], [7, 8]])
+print("Matrix A @ B:")
+print(A @ B)
+`,
+  },
+  {
+    label: "Pandas — Data Analysis",
+    category: "micropip (3rd-party)",
+    code: `# Install Pandas via micropip
+# Note: first run takes ~15s to download the package
+
+import micropip
+await micropip.install('pandas')
+import pandas as pd
+
+print("Pandas version:", pd.__version__)
+print()
+
+# Create a sample dataset — ship fleet data
+data = {
+    "Vessel": ["MV Pwani", "MV Bahari", "MV Jua", "MV Upepo", "MV Mawimbi"],
+    "Type": ["Cargo", "Tanker", "Ferry", "Cargo", "Container"],
+    "Tonnage_GT": [15200, 28400, 4500, 12800, 35600],
+    "Speed_kn": [14.5, 12.0, 18.5, 15.2, 13.8],
+    "Year_Built": [2010, 2005, 2018, 2012, 2008],
+}
+
+df = pd.DataFrame(data)
+print("Fleet Overview:")
+print(df.to_string(index=False))
+print()
+
+# Basic stats
+print("Summary Statistics:")
+print(df[["Tonnage_GT", "Speed_kn"]].describe().round(1).to_string())
+print()
+
+# Grouping
+print("Average Tonnage by Type:")
+group = df.groupby("Type")["Tonnage_GT"].mean().sort_values(ascending=False)
+for vtype, avg in group.items():
+    bar = "#" * int(avg / 2000)
+    print(f"  {vtype:<12} {avg:>8,.0f} GT  {bar}")
+print()
+
+# Filter
+fast = df[df["Speed_kn"] > 14]
+print(f"Vessels faster than 14 kn ({len(fast)} found):")
+for _, row in fast.iterrows():
+    print(f"  {row.Vessel} — {row.Speed_kn} kn")
+`,
+  },
+  {
     label: "Cipher",
     category: "Fun",
     code: `# Classic ciphers: Caesar & Vigenère
@@ -612,17 +705,18 @@ export default function Playground() {
                 fontFamily: "var(--font-body)",
               }}
             >
-              <p className="font-semibold mb-1" style={{ color: "oklch(0.60 0.01 285)" }}>
-                ℹ️ About PyScript
+              <p className="font-semibold mb-2" style={{ color: "oklch(0.60 0.01 285)" }}>
+                ℹ️ About this Playground
               </p>
-              Python runs entirely in your browser via WebAssembly — no server required. Standard library modules are supported. Third-party packages (NumPy, Pandas) can be imported with{" "}
-              <code
-                className="px-1"
-                style={{ backgroundColor: "oklch(0.22 0.005 285)", borderRadius: "2px", color: "oklch(0.75 0.10 42)" }}
-              >
-                micropip
-              </code>
-              .
+              <p className="mb-2">Python runs in your browser via WebAssembly — no server needed. All standard library modules work instantly.</p>
+              <p className="mb-2">Install third-party packages with <code className="px-1" style={{ backgroundColor: "oklch(0.22 0.005 285)", borderRadius: "2px", color: "oklch(0.75 0.10 42)" }}>micropip</code>:</p>
+              <pre
+                className="text-xs p-2 mb-2 overflow-x-auto"
+                style={{ backgroundColor: "oklch(0.14 0.005 285)", borderRadius: "2px", color: "oklch(0.75 0.10 42)", fontFamily: "monospace" }}
+              >{`import micropip
+await micropip.install('numpy')
+import numpy as np`}</pre>
+              <p>See the <span style={{ color: "oklch(0.75 0.10 42)" }}>micropip (3rd-party)</span> examples in the list for live demos with NumPy &amp; Pandas.</p>
             </div>
           </div>
 
