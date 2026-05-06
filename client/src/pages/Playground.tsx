@@ -10,17 +10,29 @@ import { Link } from "wouter";
 const STARTER_SNIPPETS = [
   {
     label: "Hello, World!",
+    category: "Basics",
     code: `# Welcome to Derick's Python Playground!
 # Powered by PyScript — Python running in your browser.
 
 print("Hello from Mombasa, Kenya! 🇰🇪")
 print("Python version:", __import__('sys').version)
+
+# String formatting
+name = "Derick Bond"
+role = "Marine Engineer & Developer"
+print(f"\nName: {name}")
+print(f"Role: {role}")
+print("-" * 30)
+print("Karibu! (Welcome in Swahili)")
 `,
   },
   {
     label: "Fibonacci",
-    code: `# Fibonacci sequence
-def fibonacci(n):
+    category: "Algorithms",
+    code: `# Fibonacci sequence — two approaches
+
+# Iterative
+def fibonacci_iter(n):
     a, b = 0, 1
     result = []
     for _ in range(n):
@@ -28,47 +40,326 @@ def fibonacci(n):
         a, b = b, a + b
     return result
 
-print("First 10 Fibonacci numbers:")
-print(fibonacci(10))
+# Recursive with memoization
+from functools import lru_cache
+
+@lru_cache(maxsize=None)
+def fibonacci_rec(n):
+    if n < 2:
+        return n
+    return fibonacci_rec(n - 1) + fibonacci_rec(n - 2)
+
+print("Iterative (first 12):", fibonacci_iter(12))
+print("Recursive fib(20):  ", fibonacci_rec(20))
+print("Recursive fib(50):  ", fibonacci_rec(50))
 `,
   },
   {
-    label: "Marine Calculator",
-    code: `# Marine Engineering: Buoyancy Calculator
+    label: "Buoyancy",
+    category: "Marine Engineering",
+    code: `# Marine Engineering: Buoyancy & Displacement
 # Archimedes' principle: F_b = ρ × g × V
 
 def buoyancy_force(density_fluid, volume_submerged, g=9.81):
-    """Calculate buoyancy force in Newtons."""
+    """Buoyancy force in Newtons."""
     return density_fluid * g * volume_submerged
 
-# Sea water density ≈ 1025 kg/m³
-rho_seawater = 1025  # kg/m³
-volume = 500         # m³ (e.g., ship hull submerged volume)
+def displacement_tonnes(density_fluid, volume_submerged):
+    """Displacement in metric tonnes."""
+    return (density_fluid * volume_submerged) / 1000
 
-force = buoyancy_force(rho_seawater, volume)
-print(f"Buoyancy Force: {force:,.1f} N")
-print(f"Equivalent to: {force/9.81:,.1f} kg")
-print(f"Or about: {force/9810:.1f} tonnes")
+# Sea water density ≈ 1025 kg/m³
+rho_sw = 1025
+rho_fw = 1000  # fresh water
+
+volumes = [100, 500, 2000, 10000]  # m³
+
+print(f"{'Volume (m³)':<14} {'Force SW (kN)':<16} {'Disp SW (t)':<14} {'Disp FW (t)'}")
+print("-" * 60)
+for v in volumes:
+    f_sw = buoyancy_force(rho_sw, v) / 1000
+    d_sw = displacement_tonnes(rho_sw, v)
+    d_fw = displacement_tonnes(rho_fw, v)
+    print(f"{v:<14,} {f_sw:<16,.1f} {d_sw:<14,.1f} {d_fw:,.1f}")
+`,
+  },
+  {
+    label: "Ship Stability",
+    category: "Marine Engineering",
+    code: `# Ship Stability: Metacentric Height (GM)
+# GM = KB + BM - KG
+# Positive GM → stable vessel
+
+def metacentric_height(KB, BM, KG):
+    """Calculate GM. Positive = stable."""
+    return KB + BM - KG
+
+def BM_box_barge(beam, draft):
+    """BM for a box-shaped barge: BM = B²/(12·T)"""
+    return (beam ** 2) / (12 * draft)
+
+# Example: Container vessel
+beam   = 32.0   # m (breadth)
+draft  = 10.5   # m
+KB     = draft / 2  # approx for box barge
+KG     = 9.8    # m (centre of gravity above keel)
+BM     = BM_box_barge(beam, draft)
+GM     = metacentric_height(KB, BM, KG)
+
+print("=== Ship Stability Report ===")
+print(f"Beam (B):          {beam:.1f} m")
+print(f"Draft (T):         {draft:.1f} m")
+print(f"KB (keel→buoyancy):{KB:.2f} m")
+print(f"BM (buoyancy→meta):{BM:.2f} m")
+print(f"KG (keel→gravity): {KG:.2f} m")
+print(f"GM (metacentric):  {GM:.2f} m")
+print()
+if GM > 0.15:
+    print("✅ Vessel is STABLE (GM > 0.15 m)")
+elif GM > 0:
+    print("⚠️  Marginally stable (GM > 0)")
+else:
+    print("❌ UNSTABLE — vessel will capsize!")
+`,
+  },
+  {
+    label: "Fuel Consumption",
+    category: "Marine Engineering",
+    code: `# Marine Fuel Consumption & Range Calculator
+# Admiralty Coefficient method: C = Δ^(2/3) × V³ / P
+
+def fuel_range(tank_capacity_t, consumption_t_per_day, speed_knots):
+    """Calculate range in nautical miles."""
+    days = tank_capacity_t / consumption_t_per_day
+    nm   = days * 24 * speed_knots
+    return days, nm
+
+def admiralty_coefficient(displacement_t, speed_knots, power_kw):
+    """Admiralty Coefficient — higher is more efficient."""
+    return (displacement_t ** (2/3) * speed_knots ** 3) / power_kw
+
+# Vessel data
+vessels = [
+    {"name": "Coastal Ferry",   "disp": 1200,  "speed": 14, "power": 2200,  "tank": 80,  "cons": 4.5},
+    {"name": "Cargo Ship",      "disp": 18000, "speed": 12, "power": 8500,  "tank": 600, "cons": 22},
+    {"name": "Container Vessel","disp": 55000, "speed": 18, "power": 35000, "tank": 2000,"cons": 85},
+]
+
+print(f"{'Vessel':<20} {'AC':>8} {'Days':>6} {'Range (nm)':>12}")
+print("-" * 50)
+for v in vessels:
+    ac = admiralty_coefficient(v["disp"], v["speed"], v["power"])
+    days, nm = fuel_range(v["tank"], v["cons"], v["speed"])
+    print(f"{v['name']:<20} {ac:>8.0f} {days:>6.1f} {nm:>12,.0f}")
 `,
   },
   {
     label: "Data Analysis",
-    code: `# Simple data analysis without external libraries
-scores = [85, 92, 78, 95, 88, 73, 91, 84, 96, 79]
+    category: "Data Science",
+    code: `# Statistical analysis — no external libraries needed
+from math import sqrt
 
-mean = sum(scores) / len(scores)
-sorted_scores = sorted(scores)
-n = len(sorted_scores)
-median = (sorted_scores[n//2 - 1] + sorted_scores[n//2]) / 2 if n % 2 == 0 else sorted_scores[n//2]
-variance = sum((x - mean) ** 2 for x in scores) / n
-std_dev = variance ** 0.5
+def stats(data):
+    n = len(data)
+    mean = sum(data) / n
+    sorted_d = sorted(data)
+    median = (sorted_d[n//2-1] + sorted_d[n//2]) / 2 if n % 2 == 0 else sorted_d[n//2]
+    variance = sum((x - mean)**2 for x in data) / n
+    std = sqrt(variance)
+    return {"n": n, "mean": mean, "median": median, "std": std,
+            "min": min(data), "max": max(data), "range": max(data)-min(data)}
 
-print(f"Scores: {scores}")
-print(f"Mean:   {mean:.2f}")
-print(f"Median: {median:.2f}")
-print(f"Std Dev:{std_dev:.2f}")
-print(f"Min:    {min(scores)}")
-print(f"Max:    {max(scores)}")
+# Monthly port traffic (vessel calls)
+traffic = [142, 158, 134, 167, 189, 201, 178, 195, 163, 172, 145, 188]
+months  = ["Jan","Feb","Mar","Apr","May","Jun",
+           "Jul","Aug","Sep","Oct","Nov","Dec"]
+
+s = stats(traffic)
+print("=== Mombasa Port — Annual Traffic Analysis ===")
+print(f"Total vessel calls: {sum(traffic):,}")
+print(f"Mean per month:     {s['mean']:.1f}")
+print(f"Median:             {s['median']:.1f}")
+print(f"Std deviation:      {s['std']:.1f}")
+print(f"Range:              {s['min']} – {s['max']}")
+print()
+print("Monthly breakdown:")
+for m, v in zip(months, traffic):
+    bar = "█" * (v // 10)
+    print(f"  {m}: {bar} {v}")
+`,
+  },
+  {
+    label: "Sorting Algorithms",
+    category: "Algorithms",
+    code: `# Classic sorting algorithms compared
+import time
+
+def bubble_sort(arr):
+    a = arr[:]
+    n = len(a)
+    for i in range(n):
+        for j in range(n - i - 1):
+            if a[j] > a[j+1]:
+                a[j], a[j+1] = a[j+1], a[j]
+    return a
+
+def merge_sort(arr):
+    if len(arr) <= 1:
+        return arr
+    mid = len(arr) // 2
+    left  = merge_sort(arr[:mid])
+    right = merge_sort(arr[mid:])
+    result = []
+    i = j = 0
+    while i < len(left) and j < len(right):
+        if left[i] <= right[j]:
+            result.append(left[i]); i += 1
+        else:
+            result.append(right[j]); j += 1
+    return result + left[i:] + right[j:]
+
+import random
+data = [random.randint(1, 1000) for _ in range(300)]
+
+for name, fn in [("Bubble Sort", bubble_sort), ("Merge Sort", merge_sort), ("Built-in sort", sorted)]:
+    t0 = time.time()
+    result = fn(data)
+    elapsed = (time.time() - t0) * 1000
+    print(f"{name:<16}: {elapsed:.2f} ms  |  first 5: {result[:5]}")
+`,
+  },
+  {
+    label: "OOP — Vessel",
+    category: "OOP",
+    code: `# Object-Oriented Python: Vessel class hierarchy
+
+class Vessel:
+    def __init__(self, name, imo, length, beam, draft):
+        self.name   = name
+        self.imo    = imo
+        self.length = length  # m
+        self.beam   = beam    # m
+        self.draft  = draft   # m
+
+    @property
+    def block_coefficient(self):
+        """Cb = Δ / (L × B × T × ρ) — approx 0.65–0.85 for cargo"""
+        return round(0.72, 3)  # typical value
+
+    def __repr__(self):
+        return f"<{self.__class__.__name__} '{self.name}' IMO:{self.imo}>"
+
+    def summary(self):
+        print(f"  Vessel : {self.name}  (IMO {self.imo})")
+        print(f"  L×B×T  : {self.length}m × {self.beam}m × {self.draft}m")
+        print(f"  Cb     : {self.block_coefficient}")
+
+class CargoShip(Vessel):
+    def __init__(self, *args, cargo_capacity_t, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.cargo_capacity = cargo_capacity_t
+
+    def summary(self):
+        super().summary()
+        print(f"  Cargo  : {self.cargo_capacity:,} tonnes")
+
+class Ferry(Vessel):
+    def __init__(self, *args, pax_capacity, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.pax = pax_capacity
+
+    def summary(self):
+        super().summary()
+        print(f"  PAX    : {self.pax} passengers")
+
+fleet = [
+    CargoShip("MV Mombasa Star", 9876543, 185, 28, 9.5, cargo_capacity_t=18000),
+    Ferry("MV Likoni",           1234567,  72, 16, 3.2, pax_capacity=400),
+]
+
+for vessel in fleet:
+    print(vessel)
+    vessel.summary()
+    print()
+`,
+  },
+  {
+    label: "ASCII Chart",
+    category: "Visualization",
+    code: `# ASCII bar chart — visualize data in the terminal
+
+def ascii_bar_chart(data: dict, width=40, title="Chart"):
+    max_val = max(data.values())
+    print(f"\n  {title}")
+    print("  " + "─" * (width + 20))
+    for label, value in data.items():
+        bar_len = int((value / max_val) * width)
+        bar = "▓" * bar_len
+        print(f"  {label:<18} │{bar:<{width}} {value}")
+    print("  " + "─" * (width + 20))
+
+# Kenyan port traffic by year
+ascii_bar_chart(
+    {
+        "2018": 1240,
+        "2019": 1380,
+        "2020": 1105,  # COVID dip
+        "2021": 1290,
+        "2022": 1510,
+        "2023": 1680,
+        "2024": 1820,
+    },
+    title="Mombasa Port — Annual Vessel Calls"
+)
+
+# Programming language popularity
+print()
+ascii_bar_chart(
+    {"Python": 95, "JavaScript": 88, "TypeScript": 72,
+     "Django": 68, "React": 80, "HTML/CSS": 90},
+    title="Derick's Skill Levels"
+)
+`,
+  },
+  {
+    label: "Cipher",
+    category: "Fun",
+    code: `# Classic ciphers: Caesar & Vigenère
+
+def caesar(text, shift, decrypt=False):
+    if decrypt: shift = -shift
+    result = []
+    for ch in text:
+        if ch.isalpha():
+            base = ord('A') if ch.isupper() else ord('a')
+            result.append(chr((ord(ch) - base + shift) % 26 + base))
+        else:
+            result.append(ch)
+    return ''.join(result)
+
+def vigenere(text, key, decrypt=False):
+    key = key.upper()
+    result = []
+    ki = 0
+    for ch in text:
+        if ch.isalpha():
+            shift = ord(key[ki % len(key)]) - ord('A')
+            result.append(caesar(ch, shift, decrypt))
+            ki += 1
+        else:
+            result.append(ch)
+    return ''.join(result)
+
+msg = "Hello from Mombasa Kenya"
+key = "DERICK"
+
+print("Original:          ", msg)
+print()
+print("Caesar +13 (ROT13):", caesar(msg, 13))
+print("Caesar decrypt:    ", caesar(caesar(msg, 13), 13, decrypt=True))
+print()
+print(f"Vigenère key={key}: ", vigenere(msg, key))
+print("Vigenère decrypt:  ", vigenere(vigenere(msg, key), key, decrypt=True))
 `,
   },
 ];
@@ -303,24 +594,37 @@ display(_result, target="py-output", append=False)
               className="text-xs font-semibold tracking-widest uppercase mb-3"
               style={{ color: "oklch(0.50 0.01 285)" }}
             >
-              Starter Examples
+              Starter Examples <span style={{ color: "oklch(0.40 0.01 285)", fontWeight: 400 }}>({STARTER_SNIPPETS.length})</span>
             </p>
-            <div className="flex flex-col gap-2">
-              {STARTER_SNIPPETS.map((s, i) => (
-                <button
-                  key={s.label}
-                  onClick={() => loadSnippet(i)}
-                  className="text-left px-4 py-3 text-sm font-medium border transition-all duration-200"
-                  style={{
-                    backgroundColor: activeSnippet === i ? "oklch(0.55 0.13 42 / 0.15)" : "oklch(0.20 0.005 285)",
-                    borderColor: activeSnippet === i ? "var(--color-terracotta)" : "oklch(0.28 0.005 285)",
-                    color: activeSnippet === i ? "oklch(0.75 0.10 42)" : "oklch(0.65 0.01 285)",
-                    borderRadius: "2px",
-                  }}
-                >
-                  {s.label}
-                </button>
-              ))}
+            <div className="flex flex-col gap-1">
+              {STARTER_SNIPPETS.map((s, i) => {
+                const prevCategory = i > 0 ? STARTER_SNIPPETS[i - 1].category : null;
+                const showCategory = s.category !== prevCategory;
+                return (
+                  <div key={s.label}>
+                    {showCategory && (
+                      <p
+                        className="text-xs font-semibold tracking-wider uppercase mt-3 mb-1 px-1"
+                        style={{ color: "oklch(0.38 0.01 285)", fontFamily: "var(--font-ui)" }}
+                      >
+                        {s.category}
+                      </p>
+                    )}
+                    <button
+                      onClick={() => loadSnippet(i)}
+                      className="w-full text-left px-3 py-2.5 text-sm font-medium border transition-all duration-200"
+                      style={{
+                        backgroundColor: activeSnippet === i ? "oklch(0.55 0.13 42 / 0.15)" : "oklch(0.20 0.005 285)",
+                        borderColor: activeSnippet === i ? "var(--color-terracotta)" : "oklch(0.28 0.005 285)",
+                        color: activeSnippet === i ? "oklch(0.75 0.10 42)" : "oklch(0.65 0.01 285)",
+                        borderRadius: "2px",
+                      }}
+                    >
+                      {s.label}
+                    </button>
+                  </div>
+                );
+              })}
             </div>
 
             {/* Info card */}
