@@ -939,17 +939,65 @@ import numpy as np`}</pre>
                   </button>
                 )}
               </div>
-              <div
-                className="p-4 min-h-24 font-mono text-sm whitespace-pre-wrap"
-                style={{
-                  backgroundColor: "oklch(0.14 0.005 285)",
-                  color: error ? "oklch(0.70 0.18 25)" : output ? "oklch(0.82 0.05 145)" : "oklch(0.35 0.005 285)",
-                  lineHeight: "1.7",
-                  minHeight: "120px",
-                }}
-              >
-                  {error || output || (loading ? "Waiting for Python runtime…" : pyReady ? "Run your code to see output here." : "Loading…")}
-              </div>
+              {/* Loading spinner — shown while Pyodide is initializing */}
+              {loading && !error && !output && (
+                <div
+                  className="flex flex-col items-center justify-center gap-4 py-10"
+                  style={{ backgroundColor: "oklch(0.14 0.005 285)", minHeight: "120px" }}
+                >
+                  {/* Animated ring */}
+                  <div className="relative w-12 h-12">
+                    <div
+                      className="absolute inset-0 rounded-full border-2 animate-spin"
+                      style={{
+                        borderColor: "oklch(0.28 0.005 285)",
+                        borderTopColor: "var(--color-terracotta)",
+                        animationDuration: "0.9s",
+                      }}
+                    />
+                    <div
+                      className="absolute inset-2 rounded-full border-2 animate-spin"
+                      style={{
+                        borderColor: "oklch(0.22 0.005 285)",
+                        borderBottomColor: "oklch(0.55 0.12 220)",
+                        animationDuration: "1.4s",
+                        animationDirection: "reverse",
+                      }}
+                    />
+                    {/* Python logo dot */}
+                    <div
+                      className="absolute inset-0 flex items-center justify-center text-xs font-bold"
+                      style={{ color: "var(--color-terracotta)", fontFamily: "var(--font-ui)" }}
+                    >
+                      Py
+                    </div>
+                  </div>
+                  {/* Status text with pulsing dots */}
+                  <div className="text-xs flex items-center gap-1" style={{ fontFamily: "var(--font-ui)", color: "oklch(0.45 0.01 285)" }}>
+                    <span>Loading Python runtime</span>
+                    <span className="flex gap-0.5">
+                      <span className="inline-block w-1 h-1 rounded-full animate-bounce" style={{ backgroundColor: "var(--color-terracotta)", animationDelay: "0ms" }} />
+                      <span className="inline-block w-1 h-1 rounded-full animate-bounce" style={{ backgroundColor: "var(--color-terracotta)", animationDelay: "150ms" }} />
+                      <span className="inline-block w-1 h-1 rounded-full animate-bounce" style={{ backgroundColor: "var(--color-terracotta)", animationDelay: "300ms" }} />
+                    </span>
+                  </div>
+                  <p className="text-xs" style={{ color: "oklch(0.32 0.005 285)", fontFamily: "var(--font-ui)" }}>First load ~10–20s · subsequent runs are instant</p>
+                </div>
+              )}
+              {/* Normal output / idle state */}
+              {!loading && (
+                <div
+                  className="p-4 min-h-24 font-mono text-sm whitespace-pre-wrap"
+                  style={{
+                    backgroundColor: "oklch(0.14 0.005 285)",
+                    color: error ? "oklch(0.70 0.18 25)" : output ? "oklch(0.82 0.05 145)" : "oklch(0.35 0.005 285)",
+                    lineHeight: "1.7",
+                    minHeight: "120px",
+                  }}
+                >
+                  {error || output || "Run your code to see output here."}
+                </div>
+              )}
               {/* Matplotlib image output */}
               {outputImages.length > 0 && (
                 <div className="p-4 border-t flex flex-col gap-4" style={{ borderColor: "oklch(0.25 0.005 285)" }}>
