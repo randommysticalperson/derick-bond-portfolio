@@ -165,6 +165,48 @@ export default function Skills() {
           ))}
         </div>
 
+        {/* Languages */}
+        <div className="reveal mb-12">
+          <p
+            className="text-xs font-semibold tracking-widest uppercase mb-4"
+            style={{ fontFamily: "var(--font-ui)", color: "oklch(0.55 0.01 285)" }}
+          >
+            Languages
+          </p>
+          <div className="flex flex-wrap gap-4">
+            {[
+              { lang: "Swahili", level: "Native", flag: "🇰🇪" },
+              { lang: "English", level: "Fluent", flag: "🌐" },
+            ].map(({ lang, level, flag }) => (
+              <div
+                key={lang}
+                className="flex items-center gap-3 px-4 py-3 border"
+                style={{
+                  backgroundColor: "oklch(0.22 0.005 285)",
+                  borderColor: "oklch(0.30 0.005 285)",
+                  borderRadius: "2px",
+                }}
+              >
+                <span className="text-xl">{flag}</span>
+                <div>
+                  <p
+                    className="text-sm font-semibold"
+                    style={{ fontFamily: "var(--font-ui)", color: "oklch(0.85 0.02 80)" }}
+                  >
+                    {lang}
+                  </p>
+                  <p
+                    className="text-xs"
+                    style={{ fontFamily: "var(--font-ui)", color: "oklch(0.75 0.10 42)" }}
+                  >
+                    {level}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
         {/* Tech tags */}
         <div className="reveal">
           <p
