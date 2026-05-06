@@ -411,29 +411,32 @@ export default function Playground() {
     try {
       const pyodide = pyodideRef.current;
 
-      // Redirect stdout to a StringIO buffer
-      pyodide.runPython(`
-import sys
-from io import StringIO
-_stdout_buf = StringIO()
-sys.stdout = _stdout_buf
-`);
+      // Encode user code as base64 to avoid the Pyodide bug where \n inside
+      // JS strings passed to runPython() are treated as literal newlines by
+      // the Python parser, breaking f-strings and multi-line strings.
+      // See: https://github.com/pyodide/pyodide/issues/5993
+      const encoded = btoa(unescape(encodeURIComponent(code)));
 
-      // Run user code — passed as a JS string, no indentation mangling
-      await pyodide.runPythonAsync(code);
+      // Store encoded code in a pyodide global so we can reference it safely
+      pyodide.globals.set("_encoded_code", encoded);
 
-      // Collect output
-      const result = pyodide.runPython(`
-sys.stdout = sys.__stdout__
-_stdout_buf.getvalue()
-`);
+      // All Python calls below use only safe single-line strings with no \n
+      // Step 1: set up stdout capture
+      pyodide.runPython("import sys, base64; from io import StringIO; _buf = StringIO(); sys.stdout = _buf");
+
+      // Step 2: decode and exec the user code
+      await pyodide.runPythonAsync("exec(compile(base64.b64decode(_encoded_code).decode('utf-8'), '<playground>', 'exec'))");
+
+      // Step 3: restore stdout and read output
+      pyodide.runPython("sys.stdout = sys.__stdout__");
+      const result: string = pyodide.globals.get("_buf").getvalue();
       setOutput(result || "(no output)");
     } catch (e: any) {
       // Restore stdout on error
-      try { pyodideRef.current.runPython("import sys; sys.stdout = sys.__stdout__"); } catch {}
-      // Show clean error message
-      const msg = String(e);
-      setOutput("\u274c " + msg.replace(/^PythonError: /, ""));
+      try { pyodideRef.current.runPython("sys.stdout = sys.__stdout__"); } catch {}
+      // Strip the PythonError prefix for a cleaner display
+      const msg = String(e).replace(/^PythonError:\s*/, "");
+      setOutput("\u274c " + msg);
     } finally {
       setRunning(false);
     }
