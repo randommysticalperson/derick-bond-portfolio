@@ -4,6 +4,7 @@
    ============================================================ */
 
 import { useEffect, useRef } from "react";
+import { useLang } from "@/contexts/LanguageContext";
 
 const TECH_IMG = "https://d2xsxph8kpxj0f.cloudfront.net/310519663332318761/GkQGpLiVFp2jWpaDDZDJbL/tech-abstract-QK2kaCWUuPhtACQT5hZ8bk.webp";
 
@@ -99,6 +100,7 @@ function SkillBar({ name, level, delay }: { name: string; level: number; delay: 
 }
 
 export default function Skills() {
+  const { t } = useLang();
   return (
     <section
       id="skills"
@@ -127,7 +129,7 @@ export default function Skills() {
             className="text-xs font-semibold tracking-widest uppercase mb-2"
             style={{ fontFamily: "var(--font-ui)", color: "var(--color-terracotta)" }}
           >
-            Expertise
+            {t.skills.sectionLabel}
           </p>
           <h2
             className="font-display font-bold"
@@ -137,15 +139,14 @@ export default function Skills() {
               lineHeight: 1.1,
             }}
           >
-            Skills &{" "}
-            <span style={{ fontStyle: "italic", color: "oklch(0.75 0.10 42)" }}>Proficiencies</span>
+            {t.skills.heading}
           </h2>
         </div>
 
         {/* Skill groups grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-10 mb-16">
-          {skillGroups.map((group, gi) => (
-            <div key={group.category} className={`reveal reveal-delay-${gi + 1}`}>
+          {t.skills.groups.map((group, gi) => (
+            <div key={group.title} className={`reveal reveal-delay-${gi + 1}`}>
               <h3
                 className="font-display font-semibold text-lg mb-6 pb-3 border-b"
                 style={{
@@ -153,9 +154,9 @@ export default function Skills() {
                   borderColor: "oklch(0.30 0.005 285)",
                 }}
               >
-                {group.category}
+                {group.title}
               </h3>
-              {group.skills.map((skill, si) => (
+              {group.items.map((skill, si) => (
                 <SkillBar
                   key={skill.name}
                   name={skill.name}
@@ -173,15 +174,12 @@ export default function Skills() {
             className="text-xs font-semibold tracking-widest uppercase mb-4"
             style={{ fontFamily: "var(--font-ui)", color: "oklch(0.55 0.01 285)" }}
           >
-            Languages
+            {t.skills.languagesHeading}
           </p>
           <div className="flex flex-wrap gap-4">
-            {[
-              { lang: "Swahili", level: "Native", flag: "🇰🇪" },
-              { lang: "English", level: "Fluent", flag: "🌐" },
-            ].map(({ lang, level, flag }) => (
+            {t.skills.languages.map(({ flag, name, level }) => (
               <div
-                key={lang}
+                key={name}
                 className="flex items-center gap-3 px-4 py-3 border"
                 style={{
                   backgroundColor: "oklch(0.22 0.005 285)",
@@ -195,7 +193,7 @@ export default function Skills() {
                     className="text-sm font-semibold"
                     style={{ fontFamily: "var(--font-ui)", color: "oklch(0.85 0.02 80)" }}
                   >
-                    {lang}
+                    {name}
                   </p>
                   <p
                     className="text-xs"
@@ -215,7 +213,7 @@ export default function Skills() {
             className="text-xs font-semibold tracking-widest uppercase mb-4"
             style={{ fontFamily: "var(--font-ui)", color: "oklch(0.55 0.01 285)" }}
           >
-            Technologies & Tools
+            {t.skills.techHeading}
           </p>
           <div className="flex flex-wrap gap-2">
             {techTags.map((tag) => (

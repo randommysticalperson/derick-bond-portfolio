@@ -3,6 +3,8 @@
    Design: Mombasa Meridian
    ============================================================ */
 
+import { useLang } from "@/contexts/LanguageContext";
+
 const OBONDIUM_IMG = "https://d2xsxph8kpxj0f.cloudfront.net/310519663332318761/GkQGpLiVFp2jWpaDDZDJbL/obondium-banner-W7UmfWQ5uxEhqvMYq2YPCe.webp";
 
 const services = [
@@ -57,6 +59,7 @@ const services = [
 ];
 
 export default function Services() {
+  const { t } = useLang();
   return (
     <section
       id="services"
@@ -76,14 +79,13 @@ export default function Services() {
             className="text-xs font-semibold tracking-widest uppercase mb-2"
             style={{ fontFamily: "var(--font-ui)", color: "var(--color-terracotta)" }}
           >
-            What I Do
+            {t.services.sectionLabel}
           </p>
           <h2
             className="font-display font-bold"
             style={{ fontSize: "clamp(2rem, 5vw, 3.5rem)", color: "var(--color-charcoal)", lineHeight: 1.1 }}
           >
-            Services &{" "}
-            <span style={{ fontStyle: "italic", color: "var(--color-terracotta)" }}>Offerings</span>
+            {t.services.heading}
           </h2>
         </div>
 
@@ -131,7 +133,7 @@ export default function Services() {
 
         {/* Services grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {services.map((service, i) => (
+          {t.services.items.map((service, i) => (
             <div
               key={service.title}
               className={`reveal reveal-delay-${(i % 4) + 1} group p-6 border transition-all duration-300 hover:-translate-y-1 hover:shadow-lg`}
@@ -154,22 +156,6 @@ export default function Services() {
               >
                 {service.desc}
               </p>
-              <div className="flex flex-wrap gap-1">
-                {service.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="text-xs px-2 py-0.5"
-                    style={{
-                      fontFamily: "var(--font-ui)",
-                      backgroundColor: "oklch(0.87 0.05 78)",
-                      color: "oklch(0.38 0.005 285)",
-                      borderRadius: "2px",
-                    }}
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
             </div>
           ))}
         </div>

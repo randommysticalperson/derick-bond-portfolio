@@ -3,6 +3,8 @@
    Design: Mombasa Meridian
    ============================================================ */
 
+import { useLang } from "@/contexts/LanguageContext";
+
 const ABOUT_IMG = "https://d2xsxph8kpxj0f.cloudfront.net/310519663332318761/GkQGpLiVFp2jWpaDDZDJbL/marine-engineering-SmqtHCKNGaUctnWjkKN8pQ.webp";
 
 const stats = [
@@ -13,6 +15,7 @@ const stats = [
 ];
 
 export default function About() {
+  const { t } = useLang();
   return (
     <section id="about" className="relative overflow-hidden" style={{ backgroundColor: "var(--color-sand)" }}>
       {/* Section number decorative */}
@@ -28,15 +31,13 @@ export default function About() {
             className="text-xs font-semibold tracking-widest uppercase mb-2"
             style={{ fontFamily: "var(--font-ui)", color: "var(--color-terracotta)" }}
           >
-            About
+            {t.about.sectionLabel}
           </p>
           <h2
             className="font-display font-bold"
             style={{ fontSize: "clamp(2rem, 5vw, 3.5rem)", color: "var(--color-charcoal)", lineHeight: 1.1 }}
           >
-            Engineer by training.
-            <br />
-            <span style={{ fontStyle: "italic", color: "var(--color-terracotta)" }}>Builder by nature.</span>
+            {t.about.heading}
           </h2>
         </div>
 
@@ -97,20 +98,19 @@ export default function About() {
                 className="text-lg leading-relaxed mb-4"
                 style={{ fontFamily: "var(--font-body)", color: "oklch(0.28 0.005 285)" }}
               >
-                I am Derick Bond — a Marine Engineer, Full-Stack Developer, and the Founder of{" "}
-                <strong style={{ color: "var(--color-terracotta)" }}>Obondium</strong>, a technology company pushing the boundaries of digital innovation from Mombasa, Kenya.
+                {t.about.p1}
               </p>
               <p
                 className="text-base leading-relaxed mb-4"
                 style={{ fontFamily: "var(--font-body)", color: "oklch(0.38 0.005 285)" }}
               >
-                My journey began with a childhood fascination for machines — building tractors from clay and plastic near the ruins of an old cemented floor. That curiosity never left me. It carried me through a Bachelor of Technology in Marine Engineering and into the world of software, data, and design.
+                {t.about.p2}
               </p>
               <p
                 className="text-base leading-relaxed"
                 style={{ fontFamily: "var(--font-body)", color: "oklch(0.38 0.005 285)" }}
               >
-                Today, I combine deep maritime knowledge with modern software expertise to build solutions that matter — and I mentor the next generation of engineers and developers along the way.
+                {t.about.p3}
               </p>
             </div>
 

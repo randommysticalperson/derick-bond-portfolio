@@ -3,6 +3,8 @@
    Design: Mombasa Meridian
    ============================================================ */
 
+import { useLang } from "@/contexts/LanguageContext";
+
 const experiences = [
   {
     type: "work",
@@ -49,6 +51,7 @@ const certifications = [
 ];
 
 export default function Experience() {
+  const { t } = useLang();
   return (
     <section
       id="experience"
@@ -72,7 +75,7 @@ export default function Experience() {
             className="text-xs font-semibold tracking-widest uppercase mb-2"
             style={{ fontFamily: "var(--font-ui)", color: "var(--color-terracotta)" }}
           >
-            Journey
+            {t.experience.sectionLabel}
           </p>
           <h2
             className="font-display font-bold"
@@ -82,8 +85,7 @@ export default function Experience() {
               lineHeight: 1.1,
             }}
           >
-            Experience &{" "}
-            <span style={{ fontStyle: "italic", color: "oklch(0.75 0.10 42)" }}>Education</span>
+            {t.experience.heading}
           </h2>
         </div>
 

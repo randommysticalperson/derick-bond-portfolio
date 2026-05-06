@@ -3,16 +3,12 @@
    Design: Mombasa Meridian
    ============================================================ */
 
+import { useLang } from "@/contexts/LanguageContext";
+
 const HERO_BG = "https://d2xsxph8kpxj0f.cloudfront.net/310519663332318761/GkQGpLiVFp2jWpaDDZDJbL/hero-bg-gpq3Hx9Rr3pcSp8bs7e3EE.webp";
 
-const roles = [
-  "Marine Engineer",
-  "Software Developer",
-  "Founder of Obondium",
-  "Mentor & Educator",
-];
-
 export default function Hero() {
+  const { t } = useLang();
   return (
     <section
       className="relative min-h-screen flex items-end overflow-hidden"
@@ -53,7 +49,7 @@ export default function Hero() {
               }}
             >
               <span>📍</span>
-              <span>Mombasa, Kenya</span>
+              <span>{t.hero.location}</span>
             </div>
 
             {/* Name */}
@@ -72,7 +68,7 @@ export default function Hero() {
 
             {/* Role tags */}
             <div className="flex flex-wrap gap-2 mb-6">
-              {roles.map((role) => (
+              {t.hero.tags.map((role) => (
                 <span
                   key={role}
                   className="px-3 py-1 text-sm font-medium"
@@ -98,7 +94,7 @@ export default function Hero() {
                 fontStyle: "italic",
               }}
             >
-              "The boy who built tractors from clay has grown into someone who builds with knowledge."
+              {t.hero.quote}
             </p>
 
             {/* CTAs */}
@@ -116,8 +112,8 @@ export default function Hero() {
                   color: "oklch(0.97 0.02 90)",
                   borderRadius: "2px",
                 }}
-              >
-                Discover My Story
+             >
+                {t.hero.discoverBtn}
               </a>
               <a
                 href="#contact"
@@ -134,7 +130,7 @@ export default function Hero() {
                   borderRadius: "2px",
                 }}
               >
-                Get In Touch
+                {t.hero.contactBtn}
               </a>
             </div>
           </div>

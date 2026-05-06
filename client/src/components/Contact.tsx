@@ -4,10 +4,12 @@
    ============================================================ */
 
 import { useState } from "react";
+import { useLang } from "@/contexts/LanguageContext";
 
 const ABOUT_BG = "https://d2xsxph8kpxj0f.cloudfront.net/310519663332318761/GkQGpLiVFp2jWpaDDZDJbL/about-bg-iKX625cZtxAZJ93ncUew2i.webp";
 
 export default function Contact() {
+  const { t } = useLang();
   const [form, setForm] = useState({ name: "", email: "", subject: "", message: "" });
   const [sent, setSent] = useState(false);
 
@@ -74,33 +76,7 @@ export default function Contact() {
           {/* Contact info — left 2/5 */}
           <div className="lg:col-span-2 space-y-8">
             {/* Info cards */}
-            {[
-              {
-                icon: "📍",
-                label: "Location",
-                value: "Mombasa, Kenya",
-                sub: "East Africa",
-              },
-              {
-                icon: "💼",
-                label: "Open To",
-                value: "Web Projects, Engineering Consulting",
-                sub: "Mentorship & Digital Marketing",
-              },
-              {
-                icon: "⚡",
-                label: "Response Time",
-                value: "Within 24 hours",
-                sub: "Typically faster",
-              },
-              {
-                icon: "🔗",
-                label: "LinkedIn",
-                value: "linkedin.com/in/derickbond",
-                sub: "Connect professionally",
-                href: "https://www.linkedin.com/in/derickbond/",
-              },
-            ].map((item) => (
+            {t.contact.infoCards.map((item) => (
               <div
                 key={item.label}
                 className="reveal flex gap-4 p-4 border"

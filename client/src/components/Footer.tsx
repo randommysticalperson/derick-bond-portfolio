@@ -3,13 +3,9 @@
    Design: Mombasa Meridian
    ============================================================ */
 
-const navLinks = [
-  { label: "About", href: "#about" },
-  { label: "Skills", href: "#skills" },
-  { label: "Services", href: "#services" },
-  { label: "Experience", href: "#experience" },
-  { label: "Contact", href: "#contact" },
-];
+import { useLang } from "@/contexts/LanguageContext";
+
+const navHrefs = ["#about", "#skills", "#services", "#experience", "#contact"];
 
 const socialLinks = [
   {
@@ -25,6 +21,14 @@ const socialLinks = [
 ];
 
 export default function Footer() {
+  const { t } = useLang();
+  const navLinks = [
+    { label: t.nav.about, href: "#about" },
+    { label: t.nav.skills, href: "#skills" },
+    { label: t.nav.services, href: "#services" },
+    { label: t.nav.experience, href: "#experience" },
+    { label: t.nav.contact, href: "#contact" },
+  ];
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     e.preventDefault();
     const id = href.replace("#", "");
@@ -64,7 +68,7 @@ export default function Footer() {
               className="text-sm leading-relaxed mb-4"
               style={{ fontFamily: "var(--font-body)", color: "oklch(0.55 0.01 285)" }}
             >
-              Founder of Obondium · Marine Engineer · Software Developer · Mentor & Educator
+              {t.footer.tagline}
             </p>
             <p
               className="text-xs"
@@ -80,7 +84,7 @@ export default function Footer() {
               className="text-xs font-semibold tracking-widest uppercase mb-4"
               style={{ fontFamily: "var(--font-ui)", color: "var(--color-terracotta)" }}
             >
-              Navigation
+              {t.nav.about !== "About" ? "Urambazaji" : "Navigation"}
             </h4>
             <nav className="flex flex-col gap-2">
               {navLinks.map((link) => (
@@ -106,7 +110,7 @@ export default function Footer() {
               className="text-xs font-semibold tracking-widest uppercase mb-4"
               style={{ fontFamily: "var(--font-ui)", color: "var(--color-terracotta)" }}
             >
-              Connect
+              {t.nav.about !== "About" ? "Unganika" : "Connect"}
             </h4>
             <div className="flex gap-3 mb-6">
               {socialLinks.map((s) => (
@@ -139,7 +143,7 @@ export default function Footer() {
                 borderRadius: "2px",
               }}
             >
-              Hire Me
+              {t.nav.hireMe}
             </a>
           </div>
         </div>
@@ -153,13 +157,13 @@ export default function Footer() {
             className="text-xs"
             style={{ fontFamily: "var(--font-ui)", color: "oklch(0.40 0.01 285)" }}
           >
-            © {new Date().getFullYear()} Derick Bond. All rights reserved.
+            {t.footer.copyright.replace("2024", String(new Date().getFullYear()))}
           </p>
           <p
             className="text-xs"
             style={{ fontFamily: "var(--font-ui)", color: "oklch(0.35 0.01 285)" }}
           >
-            Built with purpose from Mombasa, Kenya.
+            {t.nav.about !== "About" ? "Imejengwa kwa kusudi kutoka Mombasa, Kenya." : "Built with purpose from Mombasa, Kenya."}
           </p>
         </div>
       </div>
