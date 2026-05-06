@@ -3,8 +3,6 @@
    Design: Mombasa Meridian
    ============================================================ */
 
-import { User } from "lucide-react";
-
 const HERO_BG = "https://d2xsxph8kpxj0f.cloudfront.net/310519663332318761/GkQGpLiVFp2jWpaDDZDJbL/hero-bg-gpq3Hx9Rr3pcSp8bs7e3EE.webp";
 
 const roles = [
@@ -141,60 +139,29 @@ export default function Hero() {
             </div>
           </div>
 
-          {/* Right: headshot placeholder */}
+          {/* Right: headshot */}
           <div className="hidden md:flex flex-col items-center gap-3 flex-shrink-0">
             <div
-              className="relative flex items-center justify-center overflow-hidden"
+              className="relative overflow-hidden"
               style={{
                 width: "220px",
                 height: "280px",
                 borderRadius: "4px",
-                border: "2px dashed oklch(0.75 0.10 42 / 0.6)",
-                backgroundColor: "oklch(0.18 0.005 285 / 0.6)",
-                backdropFilter: "blur(8px)",
+                border: "2px solid oklch(0.75 0.10 42 / 0.5)",
+                boxShadow: "0 8px 32px oklch(0 0 0 / 0.5)",
               }}
             >
               {/* Decorative corner accents */}
-              <div className="absolute top-0 left-0 w-5 h-5 border-t-2 border-l-2" style={{ borderColor: "var(--color-terracotta)" }} />
-              <div className="absolute top-0 right-0 w-5 h-5 border-t-2 border-r-2" style={{ borderColor: "var(--color-terracotta)" }} />
-              <div className="absolute bottom-0 left-0 w-5 h-5 border-b-2 border-l-2" style={{ borderColor: "var(--color-terracotta)" }} />
-              <div className="absolute bottom-0 right-0 w-5 h-5 border-b-2 border-r-2" style={{ borderColor: "var(--color-terracotta)" }} />
+              <div className="absolute top-0 left-0 w-5 h-5 border-t-2 border-l-2 z-10" style={{ borderColor: "var(--color-terracotta)" }} />
+              <div className="absolute top-0 right-0 w-5 h-5 border-t-2 border-r-2 z-10" style={{ borderColor: "var(--color-terracotta)" }} />
+              <div className="absolute bottom-0 left-0 w-5 h-5 border-b-2 border-l-2 z-10" style={{ borderColor: "var(--color-terracotta)" }} />
+              <div className="absolute bottom-0 right-0 w-5 h-5 border-b-2 border-r-2 z-10" style={{ borderColor: "var(--color-terracotta)" }} />
 
-              {/* Icon + label */}
-              <div className="flex flex-col items-center gap-3 px-6 text-center">
-                <div
-                  className="flex items-center justify-center rounded-full"
-                  style={{
-                    width: "72px",
-                    height: "72px",
-                    backgroundColor: "oklch(0.55 0.13 42 / 0.25)",
-                    border: "1px solid oklch(0.75 0.10 42 / 0.4)",
-                  }}
-                >
-                  <User
-                    size={36}
-                    style={{ color: "oklch(0.75 0.10 42)" }}
-                  />
-                </div>
-                <p
-                  className="text-xs font-medium leading-snug"
-                  style={{
-                    fontFamily: "var(--font-ui)",
-                    color: "oklch(0.70 0.05 60)",
-                  }}
-                >
-                  Your photo here
-                </p>
-                <p
-                  className="text-xs leading-snug"
-                  style={{
-                    fontFamily: "var(--font-body)",
-                    color: "oklch(0.50 0.01 285)",
-                  }}
-                >
-                  Upload a headshot to personalise this section
-                </p>
-              </div>
+              <img
+                src="/manus-storage/derick-headshot_fa3a9d6c.jpeg"
+                alt="Derick Bond"
+                className="w-full h-full object-cover object-top"
+              />
             </div>
 
             {/* Name badge below photo */}

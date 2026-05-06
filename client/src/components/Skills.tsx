@@ -13,31 +13,33 @@ const skillGroups = [
     skills: [
       { name: "Marine Engineering", level: 95 },
       { name: "Naval Architecture Principles", level: 80 },
-      { name: "Thermodynamics & Fluid Mechanics", level: 85 },
+      { name: "Thermodynamics & Fluid Mechanics", level: 82 },
     ],
   },
   {
     category: "Software Development",
     skills: [
       { name: "Python & Django", level: 90 },
-      { name: "Full-Stack Web (HTML/CSS/JS)", level: 88 },
-      { name: "React & Modern Frameworks", level: 82 },
+      { name: "Web Design & Development", level: 88 },
+      { name: "WordPress Design", level: 85 },
     ],
   },
   {
-    category: "Data & Design",
+    category: "Marketing & Business",
     skills: [
-      { name: "Data Analysis", level: 80 },
-      { name: "Graphic Design (Canva & more)", level: 78 },
-      { name: "SEO & Digital Marketing", level: 75 },
+      { name: "SEO & Content Marketing", level: 82 },
+      { name: "Social Media & Digital Marketing", level: 80 },
+      { name: "Business Consulting", level: 78 },
     ],
   },
 ];
 
 const techTags = [
-  "Python", "Django", "React", "JavaScript", "TypeScript",
-  "HTML5", "CSS3", "Data Analysis", "WordPress", "Canva",
-  "Git", "SEO", "CRM", "Marine Engineering", "Business Consulting",
+  "Python", "Django", "React", "JavaScript",
+  "HTML5", "CSS3", "WordPress", "Canva",
+  "Git", "SEO", "Data Analysis", "Graphic Design",
+  "Social Media Marketing", "Content Marketing",
+  "Online Research", "Customer Service", "Business Consulting",
 ];
 
 function SkillBar({ name, level, delay }: { name: string; level: number; delay: number }) {
