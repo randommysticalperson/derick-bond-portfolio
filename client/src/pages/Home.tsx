@@ -11,6 +11,7 @@ import Skills from "@/components/Skills";
 import Services from "@/components/Services";
 import Experience from "@/components/Experience";
 import Contact from "@/components/Contact";
+import PyPlayground from "@/components/PyPlayground";
 import Footer from "@/components/Footer";
 
 export default function Home() {
@@ -40,6 +41,7 @@ export default function Home() {
       <Skills />
       <Services />
       <Experience />
+      <PyPlayground />
       <Contact />
       <Footer />
     </div>

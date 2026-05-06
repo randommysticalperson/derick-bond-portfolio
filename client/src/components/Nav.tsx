@@ -4,6 +4,7 @@
    ============================================================ */
 
 import { useState, useEffect } from "react";
+import { Link } from "wouter";
 
 const navLinks = [
   { label: "About", href: "#about" },
@@ -12,6 +13,8 @@ const navLinks = [
   { label: "Experience", href: "#experience" },
   { label: "Contact", href: "#contact" },
 ];
+
+const playgroundLink = { label: "Python Playground", href: "/playground" };
 
 export default function Nav() {
   const [scrolled, setScrolled] = useState(false);
@@ -123,6 +126,20 @@ export default function Nav() {
             >
               Hire Me
             </a>
+            <Link href="/playground">
+              <span
+                className="px-4 py-2 text-sm font-medium border transition-all duration-200 hover:opacity-90 cursor-pointer flex items-center gap-1.5"
+                style={{
+                  fontFamily: "var(--font-ui)",
+                  backgroundColor: "transparent",
+                  color: "oklch(0.75 0.10 42)",
+                  border: "1px solid oklch(0.55 0.13 42 / 0.5)",
+                  borderRadius: "2px",
+                }}
+              >
+                <span>▶</span> Python
+              </span>
+            </Link>
           </nav>
 
           {/* Mobile hamburger */}
