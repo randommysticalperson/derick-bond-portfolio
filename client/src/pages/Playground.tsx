@@ -20,7 +20,7 @@ print("Python version:", __import__('sys').version)
 # String formatting
 name = "Derick Bond"
 role = "Marine Engineer & Developer"
-print(f"\nName: {name}")
+print(f"Name: {name}")
 print(f"Role: {role}")
 print("-" * 30)
 print("Karibu! (Welcome in Swahili)")
@@ -577,8 +577,13 @@ export default function Playground() {
       // Step 1: set up stdout capture
       pyodide.runPython("import sys, base64; from io import StringIO; _buf = StringIO(); sys.stdout = _buf");
 
-      // Step 2: decode and exec the user code
-      await pyodide.runPythonAsync("exec(compile(base64.b64decode(_encoded_code).decode('utf-8'), '<playground>', 'exec'))");
+      // Step 2: decode the user code into a Python string global, then pass
+      // that string directly to runPythonAsync — Pyodide's runPythonAsync
+      // compiles with PyCF_ALLOW_TOP_LEVEL_AWAIT internally, so top-level
+      // `await micropip.install(...)` works without any extra wrapping.
+      pyodide.runPython("import base64 as _b64; _src = _b64.b64decode(_encoded_code).decode('utf-8')");
+      const src: string = pyodide.globals.get("_src");
+      await pyodide.runPythonAsync(src);
 
       // Step 3: restore stdout and read output
       pyodide.runPython("sys.stdout = sys.__stdout__");
