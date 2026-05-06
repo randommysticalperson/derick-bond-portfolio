@@ -290,13 +290,13 @@ for vessel in fleet:
 
 def ascii_bar_chart(data: dict, width=40, title="Chart"):
     max_val = max(data.values())
-    print(f"\n  {title}")
-    print("  " + "─" * (width + 20))
+    print(title)
+    print("\u2500" * (width + 20))
     for label, value in data.items():
         bar_len = int((value / max_val) * width)
-        bar = "▓" * bar_len
-        print(f"  {label:<18} │{bar:<{width}} {value}")
-    print("  " + "─" * (width + 20))
+        bar = "\u2593" * bar_len
+        print(f"{label:<18} \u2502{bar:<{width}} {value}")
+    print("\u2500" * (width + 20))
 
 # Kenyan port traffic by year
 ascii_bar_chart(
@@ -309,7 +309,7 @@ ascii_bar_chart(
         "2023": 1680,
         "2024": 1820,
     },
-    title="Mombasa Port — Annual Vessel Calls"
+    title="Mombasa Port \u2014 Annual Vessel Calls"
 )
 
 # Programming language popularity
