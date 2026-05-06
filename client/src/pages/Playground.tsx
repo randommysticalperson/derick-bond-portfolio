@@ -372,107 +372,69 @@ export default function Playground() {
   const [output, setOutput] = useState("");
   const [error, setError] = useState("");
   const [running, setRunning] = useState(false);
-  const pyScriptLoaded = useRef(false);
+  const pyodideRef = useRef<any>(null);
+  const loadStarted = useRef(false);
 
-  // Inject PyScript into the page once
+  // Load Pyodide directly from CDN — gives us runPythonAsync with stdout capture
   useEffect(() => {
-    if (pyScriptLoaded.current) return;
-    pyScriptLoaded.current = true;
+    if (loadStarted.current) return;
+    loadStarted.current = true;
 
-    // Load PyScript CSS
-    const link = document.createElement("link");
-    link.rel = "stylesheet";
-    link.href = "https://pyscript.net/releases/2024.11.1/core.css";
-    document.head.appendChild(link);
-
-    // Load PyScript JS
     const script = document.createElement("script");
-    script.type = "module";
-    script.src = "https://pyscript.net/releases/2024.11.1/core.js";
-    script.onload = () => {
-      // Give PyScript time to initialise
-      setTimeout(() => {
+    script.src = "https://cdn.jsdelivr.net/pyodide/v0.26.2/full/pyodide.js";
+    script.onload = async () => {
+      try {
+        const pyodide = await (window as any).loadPyodide({
+          indexURL: "https://cdn.jsdelivr.net/pyodide/v0.26.2/full/",
+        });
+        pyodideRef.current = pyodide;
         setLoading(false);
         setPyReady(true);
-      }, 3000);
+      } catch (e) {
+        setLoading(false);
+        setError("Failed to load Python runtime. Please check your internet connection.");
+      }
     };
     script.onerror = () => {
       setLoading(false);
-      setError("Failed to load PyScript. Please check your internet connection.");
+      setError("Failed to load Python runtime. Please check your internet connection.");
     };
     document.head.appendChild(script);
   }, []);
 
   const runCode = async () => {
-    if (!pyReady) return;
+    if (!pyReady || !pyodideRef.current) return;
     setRunning(true);
     setOutput("");
     setError("");
 
     try {
-      // Remove any previous runner element
-      const existing = document.getElementById("pyscript-runner");
-      if (existing) existing.remove();
+      const pyodide = pyodideRef.current;
 
-      // Store user code in a JS-accessible global so Python can read it
-      // without any indentation wrapping (which breaks f-strings)
-      (window as any).__py_user_code__ = code;
-
-      // The wrapper reads the raw code string and exec()s it,
-      // capturing stdout via StringIO — no indentation of user code.
-      const wrappedCode = `
+      // Redirect stdout to a StringIO buffer
+      pyodide.runPython(`
 import sys
 from io import StringIO
-from js import window
+_stdout_buf = StringIO()
+sys.stdout = _stdout_buf
+`);
 
-_user_code = window.__py_user_code__
+      // Run user code — passed as a JS string, no indentation mangling
+      await pyodide.runPythonAsync(code);
 
-_buf = StringIO()
-_old_stdout = sys.stdout
-sys.stdout = _buf
-
-try:
-    exec(compile(_user_code, "<playground>", "exec"))
-except Exception as _e:
-    print(f"\u274c {type(_e).__name__}: {_e}")
-finally:
-    sys.stdout = _old_stdout
-    _result = _buf.getvalue()
-
-from pyscript import display
-display(_result if _result else "(no output)", target="py-output", append=False)
-`;
-
-      const el = document.createElement("script");
-      el.id = "pyscript-runner";
-      el.type = "py";
-      el.textContent = wrappedCode;
-
-      // Ensure output target div exists
-      let outputEl = document.getElementById("py-output");
-      if (!outputEl) {
-        outputEl = document.createElement("div");
-        outputEl.id = "py-output";
-        outputEl.style.display = "none";
-        document.body.appendChild(outputEl);
-      }
-      outputEl.textContent = "";
-
-      document.body.appendChild(el);
-
-      // Poll for output (max ~6 seconds)
-      let attempts = 0;
-      const poll = setInterval(() => {
-        attempts++;
-        const out = document.getElementById("py-output")?.textContent || "";
-        if (out || attempts > 30) {
-          clearInterval(poll);
-          setOutput(out || "(no output)");
-          setRunning(false);
-        }
-      }, 200);
+      // Collect output
+      const result = pyodide.runPython(`
+sys.stdout = sys.__stdout__
+_stdout_buf.getvalue()
+`);
+      setOutput(result || "(no output)");
     } catch (e: any) {
-      setError(String(e));
+      // Restore stdout on error
+      try { pyodideRef.current.runPython("import sys; sys.stdout = sys.__stdout__"); } catch {}
+      // Show clean error message
+      const msg = String(e);
+      setOutput("\u274c " + msg.replace(/^PythonError: /, ""));
+    } finally {
       setRunning(false);
     }
   };
